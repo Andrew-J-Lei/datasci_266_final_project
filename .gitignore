@@ -1,1 +1,6 @@
 references/
+processed/
+outputs/
+lora_adapter/
+lora_checkpoints/
+__pycache__/
