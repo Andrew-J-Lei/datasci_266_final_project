@@ -6,3 +6,6 @@ sentence-transformers
 accelerate
 numpy
 scikit-learn
+sacrebleu
+scipy
+joblib

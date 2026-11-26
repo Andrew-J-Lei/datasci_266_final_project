@@ -6,8 +6,10 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 BASE_MODEL = "Qwen/Qwen2.5-3B-Instruct"
 MAX_NEW_TOKENS = 120
-TEMPERATURE = 0.8
+TEMPERATURE = 0.6
 TOP_P = 0.9
+REPETITION_PENALTY = 1.15
+NO_REPEAT_NGRAM = 3
 SEED = 266
 OUT_DIR = "outputs"
 
@@ -55,9 +57,15 @@ def generate_reply(tok, model, messages):
             do_sample=True,
             temperature=TEMPERATURE,
             top_p=TOP_P,
+            repetition_penalty=REPETITION_PENALTY,
+            no_repeat_ngram_size=NO_REPEAT_NGRAM,
             pad_token_id=tok.eos_token_id,
         )
-    return tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+    reply = tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+    for prefix in ("me:", "Me:", "ME:"):
+        if reply.startswith(prefix):
+            reply = reply[len(prefix):].strip()
+    return reply
 
 
 def test_subset(split="test", limit=200):

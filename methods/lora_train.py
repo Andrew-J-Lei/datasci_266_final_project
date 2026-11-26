@@ -39,10 +39,14 @@ def main():
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--grad-accum", type=int, default=8)
     parser.add_argument("--lr", type=float, default=2e-4)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--train-file", default="processed/train.jsonl")
+    parser.add_argument("--out", default=ADAPTER_DIR)
+    parser.add_argument("--r", type=int, default=16)
     args = parser.parse_args()
 
     rng = random.Random(SEED)
-    train = load_examples("processed/train.jsonl")
+    train = load_examples(args.train_file)
     rng.shuffle(train)
     counts = {}
     filtered = []
@@ -54,7 +58,7 @@ def main():
         filtered.append(ex)
     train = filtered[:args.max_train]
     dev = load_examples("processed/dev.jsonl")
-    dev = rng.sample(dev, min(500, len(dev)))
+    dev = rng.sample(dev, min(200, len(dev)))
 
     tok = AutoTokenizer.from_pretrained(BASE_MODEL)
     model = AutoModelForCausalLM.from_pretrained(
@@ -62,8 +66,8 @@ def main():
     )
     model.enable_input_require_grads()
     lora_config = LoraConfig(
-        r=16,
-        lora_alpha=32,
+        r=args.r,
+        lora_alpha=2 * args.r,
         lora_dropout=0.05,
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
         task_type="CAUSAL_LM",
@@ -75,18 +79,19 @@ def main():
     dev_ds = Dataset.from_list([tokenize_example(ex, tok) for ex in dev])
 
     training_args = TrainingArguments(
-        output_dir="lora_checkpoints",
+        output_dir=f"{args.out}_checkpoints",
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
+        per_device_eval_batch_size=args.batch_size,
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.lr,
-        warmup_ratio=0.03,
+        warmup_steps=40,
         logging_steps=25,
         eval_strategy="steps",
-        eval_steps=250,
+        eval_steps=100,
         save_strategy="steps",
-        save_steps=250,
-        save_total_limit=2,
+        save_steps=100,
+        save_total_limit=3,
         load_best_model_at_end=True,
         bf16=torch.cuda.is_available() and torch.cuda.is_bf16_supported(),
         fp16=torch.cuda.is_available() and not torch.cuda.is_bf16_supported(),
@@ -100,10 +105,10 @@ def main():
         eval_dataset=dev_ds,
         data_collator=DataCollatorForSeq2Seq(tok, padding=True, label_pad_token_id=-100),
     )
-    trainer.train()
-    model.save_pretrained(ADAPTER_DIR)
-    tok.save_pretrained(ADAPTER_DIR)
-    print(f"adapter saved -> {ADAPTER_DIR}")
+    trainer.train(resume_from_checkpoint=args.resume)
+    model.save_pretrained(args.out)
+    tok.save_pretrained(args.out)
+    print(f"adapter saved -> {args.out}")
 
 
 if __name__ == "__main__":

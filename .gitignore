@@ -4,3 +4,7 @@ outputs/
 lora_adapter/
 lora_checkpoints/
 __pycache__/
+viewer/
+results/
+lora_adapter*
+*_checkpoints/
