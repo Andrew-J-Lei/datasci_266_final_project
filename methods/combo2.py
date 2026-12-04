@@ -29,7 +29,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", default="test")
     parser.add_argument("--limit", type=int, default=200)
-    parser.add_argument("--adapter", default="lora_adapter_run004")
+    parser.add_argument("--adapter", default="lora_adapter_266")
     args = parser.parse_args()
 
     train = load_examples("processed/train.jsonl")

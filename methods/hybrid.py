@@ -9,7 +9,7 @@ def main():
     parser.add_argument("--split", default="test")
     parser.add_argument("--limit", type=int, default=200)
     parser.add_argument("--k", type=int, default=K)
-    parser.add_argument("--adapter", default="lora_adapter")
+    parser.add_argument("--adapter", default="lora_adapter_266")
     args = parser.parse_args()
 
     from sentence_transformers import SentenceTransformer

@@ -23,14 +23,14 @@ from retrieval import EMBED_MODEL, build_index
 K_SAME = 8
 K_GLOBAL = 7
 N_CANDIDATES = 3
-TARGET_P = 0.616
+TARGET_P = 0.601
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", default="test")
     parser.add_argument("--limit", type=int, default=200)
-    parser.add_argument("--adapter", default="lora_adapter_run004")
+    parser.add_argument("--adapter", default="lora_adapter_266")
     args = parser.parse_args()
 
     train = load_examples("processed/train.jsonl")
