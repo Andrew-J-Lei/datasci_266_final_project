@@ -8,3 +8,5 @@ viewer/
 results/
 lora_adapter*
 *_checkpoints/
+
+data/
