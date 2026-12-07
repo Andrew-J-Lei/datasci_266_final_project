@@ -25,8 +25,8 @@ LABELS = {
     "retrieval": "Retrieval",
     "lora": "LoRA",
     "hybrid": "Hybrid (LoRA+retr.)",
-    "combo": "Combo v1 (mean-match)",
-    "combo2": "Combo v2 (quantile-match)",
+    "combo": "Hybrid+Select (mean)",
+    "combo2": "Hybrid+Select (quantile)",
 }
 RUN = "results/run_007"
 OUT = "figures"
@@ -69,7 +69,7 @@ def rates(rows):
 
 def save(fig, name):
     os.makedirs(OUT, exist_ok=True)
-    for ext in "png":
+    for ext in ("png", "pdf"):
         fig.savefig(os.path.join(OUT, f"{name}.{ext}"), bbox_inches="tight")
     plt.close(fig)
     print(f"wrote {OUT}/{name}.png/.pdf")
@@ -209,6 +209,20 @@ def fig4_familiarity(rows):
         bbox_to_anchor=(1.0, 1.12),
     )
     save(fig, "fig4_familiarity")
+
+
+def fig5_training_loss():
+    st = json.load(open("lora_adapter_run004_checkpoints/checkpoint-946/trainer_state.json"))
+    h = st["log_history"]
+    tr = [(e["step"], e["loss"]) for e in h if "loss" in e]
+    ev = [(e["step"], e["eval_loss"]) for e in h if "eval_loss" in e]
+    fig, ax = plt.subplots(figsize=(4.6, 2.8))
+    ax.plot(*zip(*tr), color=BLUE, lw=1.4, label="Training loss")
+    ax.plot(*zip(*ev), color=ORANGE, lw=1.4, marker="o", ms=4, label="Dev loss")
+    ax.set_xlabel("Step (effective batch 16, 1 epoch)")
+    ax.set_ylabel("Cross-entropy (reply tokens)")
+    ax.legend(frameon=False, fontsize=8.5)
+    save(fig, "fig5_training_loss")
 
 
 def main():
